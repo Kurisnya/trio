@@ -51,9 +51,6 @@ namespace AlocacaoHorariosGrafos
             }
         }
 
-        // =========================================================================
-        // CENARIO DE TESTE 1: 8 disciplinas com conflitos moderados
-        // =========================================================================
         static void ExecutarCenarioTeste1()
         {
             string[] disciplinas = {
@@ -85,9 +82,6 @@ namespace AlocacaoHorariosGrafos
             ProcessarEExibirResultados("GRAFO DE TESTE 1 (CONFLITOS MODERADOS)", disciplinas, matrizAdjacencia);
         }
 
-        // =========================================================================
-        // CENARIO DE TESTE 2: 8 disciplinas com alta densidade de conflitos
-        // =========================================================================
         static void ExecutarCenarioTeste2()
         {
             string[] disciplinas = {
@@ -104,7 +98,6 @@ namespace AlocacaoHorariosGrafos
             int n = disciplinas.Length;
             int[,] matrizAdjacencia = new int[n, n];
 
-            // Definindo um subgrafo completo de tamanho 4 entre os vertices 0, 1, 2 e 3 (exige no minimo 4 cores)
             AdicionarConflito(matrizAdjacencia, 0, 1);
             AdicionarConflito(matrizAdjacencia, 0, 2);
             AdicionarConflito(matrizAdjacencia, 0, 3);
@@ -112,7 +105,6 @@ namespace AlocacaoHorariosGrafos
             AdicionarConflito(matrizAdjacencia, 1, 3);
             AdicionarConflito(matrizAdjacencia, 2, 3);
 
-            // Outros conflitos adicionais
             AdicionarConflito(matrizAdjacencia, 2, 4);
             AdicionarConflito(matrizAdjacencia, 3, 5);
             AdicionarConflito(matrizAdjacencia, 4, 5);
@@ -125,9 +117,6 @@ namespace AlocacaoHorariosGrafos
             ProcessarEExibirResultados("GRAFO DE TESTE 2 (ALTA DENSIDADE DE CONFLITOS)", disciplinas, matrizAdjacencia);
         }
 
-        // =========================================================================
-        // PARTE 1: CADASTRO MANUAL DO GRAFO (MATRIZ DE ADJACENCIA)
-        // =========================================================================
         static void ExecutarCadastroManual()
         {
             Console.Clear();
@@ -209,52 +198,40 @@ namespace AlocacaoHorariosGrafos
             ProcessarEExibirResultados("GRAFO CADASTRADO MANUALMENTE", disciplinas, matrizAdjacencia);
         }
 
-        // Adiciona uma aresta nao direcionada na matriz de adjacencia
         static void AdicionarConflito(int[,] matriz, int u, int v)
         {
             matriz[u, v] = 1;
             matriz[v, u] = 1;
         }
 
-        // =========================================================================
-        // PARTE 2: ALGORITMO GULOSO DE COLORACAO SEQUENCIAL
-        // =========================================================================
         static int[] ColorirGrafoGuloso(int[,] matriz, int n, out int totalCores)
         {
             int[] cores = new int[n];
 
-            // Inicializa todos os vertices sem cor (-1)
             for (int i = 0; i < n; i++)
             {
                 cores[i] = -1;
             }
 
-            // Atribui a primeira cor (0) ao primeiro vertice
             cores[0] = 0;
 
-            // Vetor auxiliar para marcar cores indisponiveis pelos vizinhos
             bool[] corDisponivel = new bool[n];
 
-            // Processa os demais vertices sequencialmente
             for (int u = 1; u < n; u++)
             {
-                // Inicialmente todas as cores estao disponiveis para o vertice u
                 for (int c = 0; c < n; c++)
                 {
                     corDisponivel[c] = true;
                 }
 
-                // Verifica todos os vizinhos adjacentes a u
                 for (int v = 0; v < n; v++)
                 {
                     if (matriz[u, v] == 1 && cores[v] != -1)
                     {
-                        // A cor usada pelo vizinho v nao pode ser usada por u
                         corDisponivel[cores[v]] = false;
                     }
                 }
 
-                // Encontra a menor cor disponivel
                 int menorCor = 0;
                 while (menorCor < n && !corDisponivel[menorCor])
                 {
@@ -264,7 +241,6 @@ namespace AlocacaoHorariosGrafos
                 cores[u] = menorCor;
             }
 
-            // Calcula o total de cores distintas utilizadas
             int maiorCor = 0;
             for (int i = 0; i < n; i++)
             {
@@ -278,15 +254,11 @@ namespace AlocacaoHorariosGrafos
             return cores;
         }
 
-        // =========================================================================
-        // PARTES 2, 3 E 4: EXIBICAO DE METRICAS, TABELA DE HORARIOS E ANALISE
-        // =========================================================================
         static void ProcessarEExibirResultados(string titulo, string[] disciplinas, int[,] matriz)
         {
             Console.Clear();
             int n = disciplinas.Length;
 
-            // Contagem de arestas (conflitos)
             int totalArestas = 0;
             for (int i = 0; i < n; i++)
             {
@@ -299,11 +271,9 @@ namespace AlocacaoHorariosGrafos
                 }
             }
 
-            // Executa a coloracao gulosa
             int totalCores;
             int[] cores = ColorirGrafoGuloso(matriz, n, out totalCores);
 
-            // Cabecalho e Metricas Gerais (Parte 4)
             Console.WriteLine("=================================================================");
             Console.WriteLine(" RESULTADO: " + titulo);
             Console.WriteLine("=================================================================");
@@ -311,7 +281,6 @@ namespace AlocacaoHorariosGrafos
             Console.WriteLine("Quantidade de arestas (conflitos)   : " + totalArestas);
             Console.WriteLine("Quantidade de cores/horarios usados : " + totalCores);
 
-            // Exibicao da Matriz de Adjacencia
             Console.WriteLine("\n--- MATRIZ DE ADJACENCIA (CONFLITOS) ---");
             Console.Write("    ");
             for (int i = 0; i < n; i++)
@@ -330,14 +299,12 @@ namespace AlocacaoHorariosGrafos
                 Console.WriteLine();
             }
 
-            // Exibicao da Coloracao por Vertice (Parte 2)
             Console.WriteLine("\n--- COLORACAO OBTIDA POR VERTICE ---");
             for (int i = 0; i < n; i++)
             {
                 Console.WriteLine("Vertice [" + i + "] " + disciplinas[i].PadRight(30) + " -> Cor " + (cores[i] + 1));
             }
 
-            // Associacao de Cores a Horarios e Exibicao em Tabela (Parte 3)
             string[] horariosDisponiveis = {
                 "Segunda-feira - 08:00 as 10:00",
                 "Segunda-feira - 10:30 as 12:30",
@@ -381,7 +348,6 @@ namespace AlocacaoHorariosGrafos
                 Console.WriteLine("-----------------------------------------------------------------");
             }
 
-            // Verificacao de Conflitos na Alocacao (Parte 4)
             Console.WriteLine("\n--- VERIFICACAO DE CONFLITOS NA ALOCACAO ---");
             int conflitosEncontrados = 0;
             for (int i = 0; i < n; i++)
@@ -401,7 +367,6 @@ namespace AlocacaoHorariosGrafos
                 Console.WriteLine("VALIDACAO OK: Nenhum par de disciplinas com conflito foi alocado no mesmo horario.");
             }
 
-            // Breve Analise da Solucao Encontrada (Parte 4)
             Console.WriteLine("\n--- BREVE ANALISE DA SOLUCAO ---");
             double densidade = (2.0 * totalArestas) / (n * (n - 1));
             Console.WriteLine("Densidade do grafo: " + (densidade * 100).ToString("F1") + "% das conexoes possiveis.");
